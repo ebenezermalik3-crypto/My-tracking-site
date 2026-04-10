@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PackageTrack - Real-Time Delivery Tracking</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <i class="fas fa-box"></i>
+                <span>PackageTrack</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link" onclick="showHome()">Home</a></li>
+                <li><a href="#about" class="nav-link" onclick="showAbout()">About Us</a></li>
+                <li><a href="#contact" class="nav-link" onclick="showContact()">Contact</a></li>
+                <li><a href="#faq" class="nav-link" onclick="showFAQ()">FAQ</a></li>
+                <li><a href="#" class="nav-link" onclick="showLogin()">Login</a></li>
+                <li><a href="#" class="nav-link" onclick="showAdmin()">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home-page" class="page">
+        <div class="hero">
+            <div class="hero-content">
+                <h1>Track Your Package</h1>
+                <p>Real-time delivery updates at your fingertips</p>
+
+                <div class="search-container">
+                    <div class="search-box">
+                        <input type="text" id="tracking-input" placeholder="Enter your tracking number" onkeypress="handleKeyPress(event)">
+                        <button onclick="searchTracking()" class="search-btn">
+                            <i class="fas fa-search"></i> Track Package
+                        </button>
+                    </div>
+                </div>
+
+                <div class="example-tracking">
+                    <p>Try these demo tracking numbers:</p>
+                    <div class="demo-buttons">
+                        <button onclick="searchTrackingWithNumber('TRK123456')" class="demo-btn">TRK123456</button>
+                        <button onclick="searchTrackingWithNumber('TRK789012')" class="demo-btn">TRK789012</button>
+                        <button onclick="searchTrackingWithNumber('TRK345678')" class="demo-btn">TRK345678</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tracking Results Page -->
+    <div id="results-page" class="page hidden">
+        <div class="results-container">
+            <button onclick="showHome()" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </button>
+
+            <div class="results-content">
+                <!-- Package Info Card -->
+                <div class="package-card">
+                    <div class="card-header">
+                        <h2>Package Status</h2>
+                        <span id="tracking-number" class="tracking-id">TRK123456</span>
+                    </div>
+
+                    <!-- Status Timeline -->
+                    <div class="timeline-section">
+                        <h3>Delivery Timeline</h3>
+                        <div class="timeline" id="timeline">
+                            <!-- Timeline items will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- Current Status -->
+                    <div class="status-section">
+                        <div class="status-badge" id="status-badge">
+                            <i class="fas fa-box"></i>
+                            <span id="current-status">In Transit</span>
+                        </div>
+                        <p id="status-description" class="status-description">
+                            Your package is on its way!
+                        </p>
+                    </div>
+
+                    <!-- Package Details -->
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <label>Origin</label>
+                            <p id="origin">New York, NY</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Destination</label>
+                            <p id="destination">Los Angeles, CA</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Expected Delivery</label>
+                            <p id="expected-date">Tomorrow, 2:00 PM</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Weight</label>
+                            <p id="weight">2.5 lbs</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map Section -->
+                <div class="map-section">
+                    <h3>Package Location Map</h3>
+                    <div id="map" class="map-container"></div>
+                    <p class="map-info">
+                        <i class="fas fa-info-circle"></i> Real-time location tracking (Demo map)
+                    </p>
+                </div>
+
+                <!-- Recipient Details -->
+                <div class="recipient-card">
+                    <h3>Recipient Information</h3>
+                    <div class="recipient-info">
+                        <p><strong>Name:</strong> <span id="recipient-name">John Doe</span></p>
+                        <p><strong>Address:</strong> <span id="recipient-address">123 Main St, LA, CA 90001</span></p>
+                        <p><strong>Phone:</strong> <span id="recipient-phone">(555) 123-4567</span></p>
+                        <p><strong>Signature Required:</strong> <span id="signature-required">Yes</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login-page" class="page hidden">
+        <div class="login-container">
+            <div class="login-card">
+                <h2>Customer Login</h2>
+                <p>Access your account to manage multiple orders</p>
+
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" placeholder="your@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+
+                <div class="login-demo">
+                    <p>Demo credentials:</p>
+                    <p><strong>Email:</strong> demo@email.com</p>
+                    <p><strong>Password:</strong> demo123</p>
+                </div>
+
+                <a href="#" onclick="showHome()" class="back-link">Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-page" class="page hidden">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h2>Admin Dashboard</h2>
+                <button onclick="showHome()" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </button>
+            </div>
+
+            <!-- Admin Login -->
+            <div id="admin-login" class="admin-section">
+                <div class="admin-card">
+                    <h3>Admin Access</h3>
+                    <form onsubmit="handleAdminLogin(event)">
+                        <div class="form-group">
+                            <label for="admin-user">Username</label>
+                            <input type="text" id="admin-user" placeholder="admin" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-pass">Password</label>
+                            <input type="password" id="admin-pass" placeholder="admin123" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Login</button>
+                        <p class="credentials-hint">Demo: admin / admin123</p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard Content (Hidden until login) -->
+            <div id="admin-content" class="admin-section hidden">
+                <!-- Logout Button -->
+                <div class="admin-top-bar">
+                    <button onclick="handleAdminLogout()" class="btn-logout">Logout</button>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon pending">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Pending</h4>
+                            <p class="stat-number">12</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon transit">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>In Transit</h4>
+                            <p class="stat-number">28</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon out">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Out for Delivery</h4>
+                            <p class="stat-number">15</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon delivered">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Delivered</h4>
+                            <p class="stat-number">256</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipment Management -->
+                <div class="shipment-section">
+                    <div class="section-header">
+                        <h3>Manage Shipments</h3>
+                        <button onclick="toggleAddShipment()" class="btn-add">
+                            <i class="fas fa-plus"></i> Add Shipment
+                        </button>
+                    </div>
+
+                    <!-- Add Shipment Form -->
+                    <div id="add-shipment-form" class="add-shipment-form hidden">
+                        <form onsubmit="handleAddShipment(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="new-tracking">Tracking Number</label>
+                                    <input type="text" id="new-tracking" placeholder="TRK" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-recipient">Recipient Name</label>
+                                    <input type="text" id="new-recipient" placeholder="John Doe" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="new-origin">Origin</label>
+                                    <input type="text" id="new-origin" placeholder="City, State" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-destination">Destination</label>
+                                    <input type="text" id="new-destination" placeholder="City, State" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="new-status">Status</label>
+                                    <select id="new-status" required>
+                                        <option value="Pending">Pending</option>
+                                        <option value="In Transit">In Transit</option>
+                                        <option value="Out for Delivery">Out for Delivery</option>
+                                        <option value="Delivered">Delivered</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-date">Expected Date</label>
+                                    <input type="date" id="new-date" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary">Add Shipment</button>
+                        </form>
+                    </div>
+
+                    <!-- Shipments Table -->
+                    <div class="shipments-table-wrapper">
+                        <table class="shipments-table">
+                            <thead>
+                                <tr>
+                                    <th>Tracking #</th>
+                                    <th>Recipient</th>
+                                    <th>Origin → Destination</th>
+                                    <th>Status</th>
+                                    <th>Expected Delivery</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shipments-tbody">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit/Update Modal -->
+    <div id="modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h3>Update Shipment Status</h3>
+            <form onsubmit="handleUpdateShipment(event)">
+                <div class="form-group">
+                    <label for="modal-status">New Status</label>
+                    <select id="modal-status" required>
+                        <option value="Pending">Pending</option>
+                        <option value="In Transit">In Transit</option>
+                        <option value="Out for Delivery">Out for Delivery</option>
+                        <option value="Delivered">Delivered</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="modal-notes">Update Notes</label>
+                    <textarea id="modal-notes" placeholder="Add any notes about this update..." rows="4"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Update Status</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- About Us Page -->
+    <div id="about-page" class="page hidden">
+        <div class="page-container">
+            <button onclick="showHome()" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </button>
+
+            <div class="page-content">
+                <div class="page-header">
+                    <h1>About PackageTrack</h1>
+                    <p>Our Journey in Delivery Innovation</p>
+                </div>
+
+                <div class="about-section">
+                    <h2>Our Mission</h2>
+                    <p>At PackageTrack, our mission is to revolutionize package delivery tracking by providing customers with real-time, accurate, and transparent information about their shipments. We believe that knowing where your package is and when it
+                        will arrive is a fundamental right of every customer.</p>
+                </div>
+
+                <div class="about-section">
+                    <h2>Our Core Values</h2>
+                    <div class="values-grid">
+                        <div class="value-card">
+                            <i class="fas fa-shield-alt"></i>
+                            <h3>Transparency</h3>
+                            <p>We keep you informed every step of the way with real-time updates and honest communication.</p>
+                        </div>
+                        <div class="value-card">
+                            <i class="fas fa-heart"></i>
+                            <h3>Customer Focus</h3>
+                            <p>Your satisfaction is our priority. We're constantly improving to serve you better.</p>
+                        </div>
+                        <div class="value-card">
+                            <i class="fas fa-rocket"></i>
+                            <h3>Innovation</h3>
+                            <p>We leverage cutting-edge technology to provide the best tracking experience.</p>
+                        </div>
+                        <div class="value-card">
+                            <i class="fas fa-handshake"></i>
+                            <h3>Reliability</h3>
+                            <p>You can count on us to deliver accurate tracking information 24/7.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-section">
+                    <h2>Why Choose PackageTrack?</h2>
+                    <ul class="features-list">
+                        <li><i class="fas fa-check-circle"></i> Real-time GPS tracking for all packages</li>
+                        <li><i class="fas fa-check-circle"></i> Multi-carrier support for seamless tracking</li>
+                        <li><i class="fas fa-check-circle"></i> Mobile-first responsive design</li>
+                        <li><i class="fas fa-check-circle"></i> 24/7 customer support</li>
+                        <li><i class="fas fa-check-circle"></i> Secure and private data handling</li>
+                        <li><i class="fas fa-check-circle"></i> Instant SMS & email notifications</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Page -->
+    <div id="contact-page" class="page hidden">
+        <div class="page-container">
+            <button onclick="showHome()" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </button>
+
+            <div class="page-content">
+                <div class="page-header">
+                    <h1>Contact Us</h1>
+                    <p>We're here to help. Get in touch with our support team.</p>
+                </div>
+
+                <div class="contact-section">
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <h3>Phone Support</h3>
+                                <p>+1 (800) 123-4567</p>
+                                <small>Monday - Friday, 8 AM - 6 PM EST</small>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <h3>Email Support</h3>
+                                <p>support@packagetrack.com</p>
+                                <small>Response within 24 hours</small>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <h3>Office Location</h3>
+                                <p>123 Tech Street, Silicon Valley, CA 94025</p>
+                                <small>Available for visits by appointment</small>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <h3>Business Hours</h3>
+                                <p>Mon - Fri: 8 AM - 6 PM EST</p>
+                                <small>Sat - Sun: 10 AM - 4 PM EST</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="contact-form" class="contact-form" onsubmit="handleContactForm(event)">
+                        <h2>Send us a Message</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="contact-name">Full Name</label>
+                                <input type="text" id="contact-name" placeholder="Your name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="contact-email">Email Address</label>
+                                <input type="email" id="contact-email" placeholder="your@email.com" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-subject">Subject</label>
+                            <input type="text" id="contact-subject" placeholder="What is this about?" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-message">Message</label>
+                            <textarea id="contact-message" placeholder="Tell us how we can help..." rows="6" required></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Page -->
+    <div id="faq-page" class="page hidden">
+        <div class="page-container">
+            <button onclick="showHome()" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </button>
+
+            <div class="page-content">
+                <div class="page-header">
+                    <h1>Frequently Asked Questions</h1>
+                    <p>Find answers to common questions about our tracking service.</p>
+                </div>
+
+                <div class="faq-section">
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>How do I track my package?</h3>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer hidden">
+                            <p>Simply enter your tracking number in the search box on our homepage and click "Track Package". You'll see real-time updates about your package's location and estimated delivery time.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>What does "In Transit" mean?</h3>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer hidden">
+                            <p>"In Transit" means your package is on its way to the delivery address. It has left the origin location and is traveling through our delivery network. You can check the map to see its approximate location.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>What should I do if my package is delayed?</h3>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer hidden">
+                            <p>Packages can be delayed due to weather, high volume, or other unforeseen circumstances. Check the tracking timeline for updates. If your package is significantly delayed beyond the estimated delivery date, please contact our
+                                support team at support@packagetrack.com or call +1 (800) 123-4567.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>Can I return or exchange my package?</h3>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer hidden">
+                            <p>Return and exchange policies depend on the merchant who sent your package. Most retailers allow returns within 30 days of delivery. Please contact the seller directly to initiate a return. We handle the reverse logistics once
+                                the return is authorized.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>How accurate is the delivery estimate?</h3>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer hidden">
+                            <p>Our delivery estimates are typically accurate within a window of a few hours. However, unexpected delays can occur. We continuously update the estimate based on real-time tracking data and current conditions.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>What if my package is lost or damaged?</h3>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer hidden">
+                            <p>If your package appears to be lost or arrives damaged, please contact our support team immediately with your tracking number and photos of the damage. We'll investigate and work with the carrier to resolve the issue or arrange
+                                a replacement.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>Is my tracking information secure and private?</h3>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer hidden">
+                            <p>Yes, we use industry-standard encryption to protect your tracking information and personal data. Your privacy is important to us, and we never share your information with third parties without your consent.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">
+                            <h3>Can I receive notifications about my package?</h3>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer hidden">
+                            <p>Yes! You can sign up for email and SMS notifications when you create an account with us. You'll receive updates for every status change and delivery attempts.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
